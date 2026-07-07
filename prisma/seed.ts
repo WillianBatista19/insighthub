@@ -38,6 +38,8 @@ function randomUrl(): string {
 }
 
 async function seedEventsForSite(siteId: string, count: number) {
+  await prisma.event.deleteMany({ where: { siteId } })
+
   const events: {
     siteId: string
     type: EventType
@@ -54,7 +56,7 @@ async function seedEventsForSite(siteId: string, count: number) {
   while (remaining > 0) {
     const sessionId = `sess_${Math.random().toString(36).slice(2)}`
     const sessionEventsCount = Math.min(remaining, Math.floor(Math.random() * 4) + 1)
-    const sessionDate = randomPastDate(30)
+    const sessionDate = randomPastDate(90)
     const referrer = randomReferrer()
 
     for (let i = 0; i < sessionEventsCount; i++) {
@@ -115,8 +117,8 @@ async function main() {
     },
   })
 
-  await seedEventsForSite(restaurant.id, 500)
-  await seedEventsForSite(portfolio.id, 500)
+  await seedEventsForSite(restaurant.id, 1500)
+  await seedEventsForSite(portfolio.id, 1500)
 
   console.log('Seed complete:', {
     user: user.email,

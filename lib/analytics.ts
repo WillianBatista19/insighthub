@@ -18,6 +18,17 @@ export function parseDateRange(searchParams: URLSearchParams): { from: Date; to:
   return { from, to }
 }
 
+const PERIOD_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '90d': 90 }
+
+export function getDateRangeForPeriod(period: string): { from: Date; to: Date } {
+  const days = PERIOD_DAYS[period] ?? 30
+  const to = new Date()
+  const from = new Date()
+  from.setDate(from.getDate() - (days - 1))
+  from.setHours(0, 0, 0, 0)
+  return { from, to }
+}
+
 export interface OverviewStats {
   totalPageviews: number
   uniqueVisitors: number

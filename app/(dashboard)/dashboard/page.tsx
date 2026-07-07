@@ -2,7 +2,14 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getServerSession } from '@/lib/session'
 import { getUserSites } from '@/lib/sites'
-import { getOverviewStats, getTopPages, getTopReferrers, getTimeseries, getTopCountries } from '@/lib/analytics'
+import {
+  getOverviewStats,
+  getTopPages,
+  getTopReferrers,
+  getTimeseries,
+  getTopCountries,
+  getDateRangeForPeriod,
+} from '@/lib/analytics'
 import { StatsCard } from '@/components/charts/StatsCard'
 import { VisitorsChart } from '@/components/charts/VisitorsChart'
 import { TopPagesChart } from '@/components/charts/TopPagesChart'
@@ -10,17 +17,6 @@ import { ReferrersChart } from '@/components/charts/ReferrersChart'
 import { TopCountriesList } from '@/components/charts/TopCountriesList'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
-
-const PERIOD_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '90d': 90 }
-
-function getDateRange(period: string) {
-  const days = PERIOD_DAYS[period] ?? 30
-  const to = new Date()
-  const from = new Date()
-  from.setDate(from.getDate() - (days - 1))
-  from.setHours(0, 0, 0, 0)
-  return { from, to }
-}
 
 interface DashboardPageProps {
   searchParams: Promise<{ period?: string; site?: string }>
@@ -53,7 +49,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
   const siteId = params.site && sites.some((s) => s.id === params.site) ? params.site : sites[0].id
 
-  const { from, to } = getDateRange(period)
+  const { from, to } = getDateRangeForPeriod(period)
 
   const [overview, timeseries, pages, referrers, countries] = await Promise.all([
     getOverviewStats(siteId, from, to),
