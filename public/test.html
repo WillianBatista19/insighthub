@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>InsightHub Tracker Test</title>
+</head>
+<body>
+  <h1>InsightHub Tracker Test Page</h1>
+  <p>This page loads the tracker snippet and fires a pageview automatically on load.</p>
+  <button id="fire-custom-event">Fire custom event</button>
+
+  <script>window.__IH_KEY = 'seed_restaurant_key'</script>
+  <script src="/tracker.js"></script>
+  <script>
+    document.getElementById('fire-custom-event').addEventListener('click', function () {
+      window.insightHub.track('test_button_click');
+    });
+  </script>
+</body>
+</html>

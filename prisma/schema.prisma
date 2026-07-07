@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  plan      Plan     @default(FREE)
+  createdAt DateTime @default(now())
+  sites     Site[]
+}
+
+model Site {
+  id        String   @id @default(cuid())
+  name      String
+  domain    String
+  userId    String
+  apiKey    String   @unique @default(cuid())
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  events    Event[]
+}
+
+model Event {
+  id        String    @id @default(cuid())
+  siteId    String
+  type      EventType
+  name      String
+  url       String
+  referrer  String?
+  userAgent String?
+  country   String?
+  sessionId String
+  createdAt DateTime  @default(now())
+  site      Site      @relation(fields: [siteId], references: [id])
+
+  @@index([siteId, createdAt])
+  @@index([siteId, type])
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum EventType {
+  PAGEVIEW
+  CUSTOM
+}
